@@ -1,0 +1,179 @@
+t<!DOCTYPE html><html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>RCCG Greatness Palace – Attendance & Registration</title><style>
+:root{
+  --rccg-blue:#0b3c8c;
+  --rccg-red:#c4161c;
+  --bg:#f4f6fb;
+  --card:#ffffff;
+  --muted:#6b7280;
+}
+*{box-sizing:border-box;}
+body{margin:0;font-family:Segoe UI, Arial, sans-serif;background:linear-gradient(120deg,#eef2ff,#fef2f2);color:#111827;}
+header{
+  background:linear-gradient(90deg,var(--rccg-blue),var(--rccg-red));
+  color:#fff;
+  padding:18px 20px;
+  text-align:center;
+  animation: slideDown 1s ease;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  gap:12px;
+  flex-wrap:wrap;
+}
+header img{width:50px;height:50px;object-fit:contain;}
+header h1{margin:0;font-size:22px}
+header p{margin:6px 0 0;font-size:14px;opacity:.95}
+main{padding:20px;max-width:1200px;margin:auto}
+.tabs{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:16px;justify-content:center;}
+.tab{padding:10px 14px;border-radius:8px;cursor:pointer;background:#e5e7eb;color:#111827;font-weight:600;transition:.3s;flex:1;text-align:center}
+.tab.active{background:var(--rccg-blue);color:#fff}
+.card{background:var(--card);border-radius:14px;padding:18px;box-shadow:0 10px 25px rgba(0,0,0,.08);margin-bottom:20px;animation: fadeUp .8s ease;}
+h2{margin-top:0;color:var(--rccg-blue)}
+form{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
+label{font-size:13px;color:var(--muted)}
+input, select{width:100%;padding:10px;border-radius:8px;border:1px solid #d1d5db}
+.full{grid-column:1/-1}
+.btn{padding:12px 16px;border:none;border-radius:10px;background:linear-gradient(90deg,var(--rccg-blue),var(--rccg-red));color:#fff;font-weight:700;cursor:pointer;transition:0.3s;}
+.btn:hover{transform:scale(1.05);}
+.btn.secondary{background:#e5e7eb;color:#111827}
+table{width:100%;border-collapse:collapse;margin-top:10px} th,td{border:1px solid #e5e7eb;padding:8px;text-align:center} th{background:#f3f4f6}
+.pill{padding:4px 8px;border-radius:999px;font-size:12px} .yes{background:#dcfce7;color:#166534} .no{background:#fee2e2;color:#7f1d1d} .hidden{display:none}
+.dashboard{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-bottom:20px;text-align:center}
+.dashboard .card{padding:14px;transition:0.3s} .dashboard .card:hover{transform:scale(1.05)}
+.searchBox{margin:10px 0;display:flex;gap:8px;flex-wrap:wrap}
+.searchBox input, .searchBox select{padding:8px;flex:1;min-width:150px;border:1px solid #d1d5db;border-radius:8px}
+@keyframes fadeUp{from{opacity:0;transform:translateY(20px);}to{opacity:1;transform:translateY(0);}} 
+@keyframes slideDown{from{opacity:0;transform:translateY(-20px);}to{opacity:1;transform:translateY(0);}}
+@media(max-width:768px){header{flex-direction:column;text-align:center} header img{width:40px;height:40px} .tab{flex:100%;}}
+</style></head>
+<body><header>
+<img src="https://upload.wikimedia.org/wikipedia/commons/5/56/RCCG_logo.png" alt="RCCG Logo" />
+<div>
+<h1>RCCG Greatness Palace</h1>
+<p>Members • Children & Teens • Workers Registration and Attendance</p>
+</div>
+</header><main>
+<div id="loginBox" class="card" style="max-width:420px;margin:40px auto">
+<h2>Admin Login</h2>
+<form onsubmit="login(event)">
+<div><label>Username</label><input id="loginUser" required></div>
+<div><label>Password</label><input type="password" id="loginPass" required></div>
+<button class="btn full">Login</button>
+</form>
+<p style="font-size:12px;color:#6b7280">Default: admin / rccg2025</p>
+</div><div id="app" class="hidden"><!-- Dashboard --><div class="dashboard card">
+<div class="card" id="totalMembers">Members: 0</div>
+<div class="card" id="totalKids">Children/Teens: 0</div>
+<div class="card" id="totalWorkers">Workers: 0</div>
+<div class="card" id="totalAttendance">Attendance Records: 0</div>
+</div><div class="tabs">
+<div class="tab active" onclick="openTab('members')">Members</div>
+<div class="tab" onclick="openTab('kids')">Children & Teens</div>
+<div class="tab" onclick="openTab('workers')">Workers</div>
+<div class="tab" onclick="openTab('attendance')">Attendance</div>
+</div><!-- Members --><div id="members" class="card">
+<h2>Members Registration</h2>
+<div class="searchBox">
+<input placeholder="Search by name" onkeyup="filterTable('membersTable', this.value)">
+</div>
+<form onsubmit="saveMember(event)">
+<div><label>Name</label><input required id="m_name"></div>
+<div><label>Date of Birth</label><input type="date" id="m_dob"></div>
+<div><label>Phone Number</label><input id="m_phone"></div>
+<div><label>Sex</label><select id="m_sex"><option>Male</option><option>Female</option></select></div>
+<div class="full"><label>Address</label><input id="m_address"></div>
+<button class="btn full">Save Member</button>
+</form>
+<table id="membersTable"></table>
+</div><!-- Children & Teens --><div id="kids" class="card hidden">
+<h2>Children & Teens Registration</h2>
+<div class="searchBox">
+<input placeholder="Search by name" onkeyup="filterTable('kidsTable', this.value)">
+</div>
+<form onsubmit="saveKid(event)">
+<div><label>Name</label><input required id="k_name"></div>
+<div><label>Date of Birth</label><input type="date" id="k_dob"></div>
+<div><label>School</label><input id="k_school"></div>
+<div><label>Sex</label><select id="k_sex"><option>Male</option><option>Female</option></select></div>
+<div><label>Parent Phone</label><input id="k_parent"></div>
+<div><label>Category</label><select id="k_cat"><option>Children</option><option>Pre-Teens</option><option>Teens</option></select></div>
+<div class="full"><label>Address</label><input id="k_address"></div>
+<button class="btn full">Save Child / Teen</button>
+</form>
+<table id="kidsTable"></table>
+</div><!-- Workers --><div id="workers" class="card hidden">
+<h2>Workers Registration</h2>
+<div class="searchBox">
+<input placeholder="Search by name" onkeyup="filterTable('workersTable', this.value)">
+</div>
+<form onsubmit="saveWorker(event)">
+<div><label>Name</label><input required id="w_name"></div>
+<div><label>Date of Birth</label><input type="date" id="w_dob"></div>
+<div><label>Phone</label><input id="w_phone"></div>
+<div><label>Sex</label><select id="w_sex"><option>Male</option><option>Female</option></select></div>
+<div class="full"><label>Address</label><input id="w_address"></div>
+<div><label>Department (1 or 2)</label>
+<select multiple id="w_dept" required onchange="limitDept(this)">
+<option>Choir</option><option>Ushering</option><option>Welfare</option>
+<option>Sunday School</option><option>Children</option>
+<option>Media & Technical</option><option>Evangelism</option>
+<option>Pastoral</option>
+</select>
+</div>
+<div><label>HOD?</label><select id="w_hod"><option>No</option><option>Yes</option></select></div>
+<button class="btn full">Save Worker</button>
+</form>
+<table id="workersTable"></table>
+</div><!-- Attendance --><div id="attendance" class="card hidden">
+<h2>Individual Attendance</h2>
+<div class="searchBox">
+<input placeholder="Search by name" onkeyup="filterTable('attendanceTable', this.value)">
+</div>
+<form onsubmit="markAttendance(event)">
+<div><label>Group</label>
+<select id="a_group" onchange="loadNames()">
+<option>Members</option><option>Workers</option><option>Children & Teens</option>
+</select>
+</div>
+<div><label>Name</label><select id="a_name"></select></div>
+<div><label>Program</label>
+<select id="a_program">
+<option>Sunday Service</option>
+<option>Wednesday Bible Study</option>
+<option>Workers Meeting</option>
+<option>Special Program</option>
+</select>
+</div>
+<div><label>Status</label><select id="a_status"><option>Present</option><option>Absent</option></select></div>
+<button class="btn">Save Attendance</button>
+</form>
+<table id="attendanceTable"></table>
+</div><!-- Download PDF --><div class="card">
+<h2>Download Attendance PDF</h2>
+<button class="btn" onclick="downloadPDF()">Download PDF</button>
+</div></div></main><script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script><script>
+const ADMIN={user:'admin',pass:'rccg2025'};
+function login(e){e.preventDefault();if(loginUser.value===ADMIN.user&&loginPass.value===ADMIN.pass){localStorage.setItem('loggedIn','yes');loginBox.classList.add('hidden');app.classList.remove('hidden');updateDashboard();}else{alert('Invalid login')}}
+if(localStorage.getItem('loggedIn')==='yes'){loginBox?.classList.add('hidden');app?.classList.remove('hidden');updateDashboard()}
+const tabs=document.querySelectorAll('.tab');function openTab(id){tabs.forEach(t=>t.classList.remove('active'));event.target.classList.add('active');document.querySelectorAll('#app > .card, #app > .dashboard')[0].classList.remove('hidden');document.querySelectorAll('.card').forEach(c=>c.id!==id?c.classList.add('hidden'):c.classList.remove('hidden'))}
+function getData(key){return JSON.parse(localStorage.getItem(key)||'[]')}function setData(key,data){localStorage.setItem(key,JSON.stringify(data))}
+function updateDashboard(){totalMembers.innerText='Members: '+getData('members').length;totalKids.innerText='Children/Teens: '+getData('kids').length;totalWorkers.innerText='Workers: '+getData('workers').length;totalAttendance.innerText='Attendance Records: '+getData('attendance').length;}
+function saveMember(e){e.preventDefault();const data=getData('members');data.push({name:m_name.value,phone:m_phone.value,sex:m_sex.value});setData('members',data);renderMembers();updateDashboard();e.target.reset()}
+function renderMembers(){const d=getData('members');membersTable.innerHTML='<tr><th>Name</th><th>Phone</th><th>Sex</th></tr>'+d.map(x=>`<tr><td>${x.name}</td><td>${x.phone}</td><td>${x.sex}</td></tr>`).join('')}
+function saveKid(e){e.preventDefault();const data=getData('kids');data.push({name:k_name.value,category:k_cat.value,parent:k_parent.value});setData('kids',data);renderKids();updateDashboard();e.target.reset()}
+function renderKids(){const d=getData('kids');kidsTable.innerHTML='<tr><th>Name</th><th>Category</th><th>Parent Phone</th></tr>'+d.map(x=>`<tr><td>${x.name}</td><td>${x.category}</td><td>${x.parent}</td></tr>`).join('')}
+function saveWorker(e){e.preventDefault();const depts=[...w_dept.selectedOptions].map(o=>o.value);if(depts.length<1||depts.length>2){alert('Select ONE or TWO departments only');return}const data=getData('workers');const isGeneralHOD=(w_hod.value==='Yes'&&depts.includes('Pastoral'))?'General HOD':w_hod.value;data.push({name:w_name.value,hod:isGeneralHOD,dept:depts.join(', ')});setData('workers',data);renderWorkers();updateDashboard();e.target.reset()}
+function renderWorkers(){const d=getData('workers');workersTable.innerHTML='<tr><th>Name</th><th>HOD Status</th><th>Department(s)</th></tr>'+d.map(x=>`<tr><td>${x.name}</td><td><span class="pill ${x.hod==='Yes'||x.hod==='General HOD'?'yes':'no'}">${x.hod}</span></td><td>${x.dept}</td></tr>`).join('')}
+function limitDept(el){if([...el.selectedOptions].length>2){alert('Select max 2 departments');el.selectedOptions[el.selectedOptions.length-1].selected=false}}
+function loadNames(){const g=a_group.value;let list=[];if(g==='Members')list=getData('members');if(g==='Workers')list=getData('workers');if(g==='Children & Teens')list=getData('kids');a_name.innerHTML=list.map(x=>`<option>${x.name}</option>`).join('')}
+function markAttendance(e){e.preventDefault();const d=getData('attendance');d.push({name:a_name.value,group:a_group.value,program:a_program.value,status:a_status.value,date:new Date().toLocaleDateString()});setData('attendance',d);renderAttendance();updateDashboard()}
+function renderAttendance(){const d=getData('attendance');attendanceTable.innerHTML='<tr><th>Name</th><th>Group</th><th>Program</th><th>Status</th><th>Date</th></tr>'+d.map(x=>`<tr><td>${x.name}</td><td>${x.group}</td><td>${x.program}</td><td>${x.status}</td><td>${x.date}</td></tr>`).join('')}
+function downloadPDF(){const { jsPDF }=window.jspdf;const doc=new jsPDF();doc.setFontSize(16);doc.text('RCCG Greatness Palace Attendance Report',14,20);const rows=[];const data=getData('attendance');data.forEach((x,i)=>{rows.push([i+1,x.name,x.group,x.program,x.status,x.date])});doc.autoTable({head:[['S/N','Name','Group','Program','Status','Date']],body:rows,startY:30});doc.save('RCCG_Attendance.pdf')}
+function filterTable(tableId,value){const table=document.getElementById(tableId);const filter=value.toLowerCase();Array.from(table.rows).forEach((row,index)=>{if(index>0){const td=row.cells[0];row.style.display=td.textContent.toLowerCase().includes(filter)?'':'none'}})}
+renderMembers();renderKids();renderWorkers();renderAttendance();loadNames();
+</script></body>
+</html>
